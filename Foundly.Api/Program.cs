@@ -1,4 +1,7 @@
 using Foundly.Api.Data;
+using Foundly.Api.Entities;
+using Foundly.Api.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,11 +9,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<FoundlyDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("FoundlyDB")));
 
+builder.Services.AddControllers();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<FoundlyDbContext>();
-    Console.WriteLine($"Roles: {db.Roles.Count()}");
-}
+app.MapControllers();
+
 app.Run();
