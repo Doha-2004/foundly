@@ -1,0 +1,24 @@
+// Founder dashboard, talent search, comparison, invitations and team confirmation
+
+function addP(){const n=$("#pn").value.trim()||"Untitled project";S.myProj.unshift({n,st:"Draft",req:0,apps:0});closeM();toast("Saved as Draft");R()}
+
+function founderView(v){if(v=="profile")return profilePg("founder");if(v=="edit")return editPg("founder");
+if(v=="overview")return `<div class="row sp"><div><span class="chip">EdTech / SaaS</span><h1 style="font-size:32px">Project: EduConnect</h1></div><button class="btn" onclick="go('founder-projects')">+ Create project</button></div>
+<div class="card mt"><b>Squad status: ${S.team.length+1} / 4 members</b><div class="bar mt"><i style="width:${(S.team.length+1)*25}%"></i></div><div class="row mt"><div class="av">AL</div><div class="av">MR</div>${S.team.map(t=>`<div class="av">${initials(t)}</div>`).join("")}</div></div>
+<h2 class="mt2">Suggested qualified talents</h2><div class="grid mt">${TAL.slice(0,2).map(talCard).join("")}</div>
+<h2 class="mt2">Open roles</h2><div class="grid mt"><div class="card"><h3>Frontend Lead</h3><p class="mut">React ≥ 80% · 4+ years</p></div><div class="card"><h3>Backend Lead</h3><p class="mut">ASP.NET ≥ 75% · 3+ years</p></div></div>`;
+if(v=="search")return `<h1 style="font-size:28px">Find talent</h1><p class="mut">Only validated, non-expired skills count. Search never shows email or phone.</p><div class="cols mt"><aside class="card"><b>Filters</b><label for="q">Keyword</label><input id="q" oninput="fts()" placeholder="Skill or role"><label for="av">Availability</label><select id="av" onchange="fts()"><option value="1">Available only</option><option value="0">All talents</option></select><label for="ex">Experience</label><select id="ex" onchange="fts()"><option value="">Any level</option><option>Intermediate</option><option>Advanced</option></select><label for="ms">Minimum score: <b id="mv">0</b>%</label><input id="ms" type="range" min="0" max="100" value="0" oninput="fts()" style="min-height:30px;padding:0"><button class="btn sm full mt" onclick="compare()">Compare (${S.cmp.length}/4)</button></aside><div class="grid" id="tl">${TAL.filter(t=>t.a==1).map(talCard).join("")}</div></div>`;
+if(v=="projects")return `<div class="row sp"><h1 style="font-size:28px">My Projects</h1><button class="btn" onclick="newProj()">+ Create project</button></div>${S.myProj.map((p,i)=>`<div class="card mt row sp"><div><h3>${esc(p.n)}</h3><p class="mut">${p.req} requirements · ${p.apps} pending applications</p></div><div class="row">${chip(p.st=="Open"?"\u25CF Open":p.st=="Team Formed"?"\u2714 Team Formed":p.st,p.st=="Open"?"warn":p.st=="Team Formed"?"ok":"")}${p.st=="Open"?`<button class="btn sm" onclick="confirmTeam()">Confirm team</button><button class="btn sm ghost" onclick="ask('Close this project?',()=>{S.myProj[${i}].st='Closed';R()})">Close</button>`:""}</div></div>`).join("")}`;
+return `<h1 style="font-size:28px">Team</h1>${S.team.length?S.team.map(t=>`<div class="card mt row"><div class="av">${initials(t)}</div><b>${t}</b></div>`).join(""):`<div class="card mt mut">No team yet. Send invitations or review applications, then confirm.</div>`}`}
+
+function tgl(id){const i=S.cmp.indexOf(id);if(i>-1)S.cmp.splice(i,1);else if(S.cmp.length<4)S.cmp.push(id);else{toast("Max 4 candidates");R()}}
+
+function fts(){const q=$("#q").value.toLowerCase(),a=$("#av").value=="1",e=$("#ex").value,m=+$("#ms").value;$("#mv").textContent=m;$("#tl").innerHTML=TAL.filter(t=>(!a||t.a==1)&&(!e||t.x==e)&&Math.max(...t.sk.match(/\d+/g))>=m&&(t.n+t.r+t.sk).toLowerCase().includes(q)).map(talCard).join("")||`<div class="card mut">No talents found. Lower a minimum or clear filters.</div>`}
+
+function invite(id){const t=TAL.find(x=>x.id==id);if(t.a!=1)return toast(t.n+" is not Available");if(S.sent.includes(id))return toast("Invitation already pending");S.sent.push(id);toast("Invitation sent to "+t.n)}
+
+function compare(){if(S.cmp.length<2)return toast("Select at least 2 candidates");const c=S.cmp.map(i=>TAL.find(t=>t.id==i));modal(`<h3>Compare candidates</h3><div class="tw mt"><table><tr><th></th>${c.map(t=>`<th>${t.n}</th>`).join("")}</tr><tr><td>Level</td>${c.map(t=>`<td>${t.x}</td>`).join("")}</tr><tr><td>Skills</td>${c.map(t=>`<td>${t.sk}</td>`).join("")}</tr><tr><td>Status</td>${c.map(t=>`<td>${AV[t.a-1]}</td>`).join("")}</tr><tr><td>Match</td>${c.map(t=>`<td><b>${t.m}%</b></td>`).join("")}</tr></table></div><button class="btn full mt" onclick="closeM()">Close</button>`)}
+
+function newProj(){modal(`<h3>Create project</h3><label for="pn">Project name</label><input id="pn"><label for="ps">Public summary</label><input id="ps"><button class="btn full mt" onclick="addP()">Save as Draft</button>`)}
+
+function confirmTeam(){ask("Members become “Currently in a Team” and other pending requests are cancelled.",()=>{S.team=S.team.length?S.team:["Sarah K."];toast("Team confirmed!");go("founder-team")})}

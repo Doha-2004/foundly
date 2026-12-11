@@ -1,0 +1,9 @@
+{
+  "name": "foundly-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Foundly frontend prototype (HTML, CSS, vanilla JS)",
+  "scripts": {
+    "start": "npx --yes serve . -l 5500"
+  }
+}
