@@ -3,7 +3,7 @@
 function applyTo(n,pos){if(S.avail!=1)return toast("Set your status to Available first");if(S.apps.some(a=>a.n==n))return toast("You already applied here");S.apps.push({n,pos,st:"Pending"});toast("Application sent to "+n)}
 
 function talentView(v){if(v=="profile")return profilePg("talent");if(v=="edit")return editPg("talent");
-if(v=="overview")return `<div class="row sp"><div><h1 style="font-size:32px">Welcome back, Hager</h1><p class="mut">Your verified skills drive founder interest.</p></div><div class="card row"><button class="sw ${S.avail==1?"on":""}" aria-label="Toggle availability" onclick="toggleAv()"></button><div><b>${AV[S.avail-1]}</b><div class="mut">Tap to change</div></div></div></div>
+if(v=="overview")return `<div class="row sp"><div><h1 style="font-size:32px">Welcome back, ${esc(S.me.talent.name.split(" ")[0])}</h1><p class="mut">Your verified skills drive founder interest.</p></div><div class="card row"><button class="sw ${S.avail==1?"on":""}" aria-label="Toggle availability" onclick="toggleAv()"></button><div><b>${AV[S.avail-1]}</b><div class="mut">Tap to change</div></div></div></div>
 <div class="row sp mt2"><h2>My validated skills</h2><button class="btn sm" onclick="go('talent-skills')">Take new assessment</button></div><div class="grid mt">${skillCards()}</div>
 <h2 class="mt2">Founder invites</h2>${invList()}<h2 class="mt2">Recommended projects</h2><div class="mt">${PROJ.slice(0,3).map(projCard).join("")}</div>`;
 if(v=="skills")return `<h1 style="font-size:28px">My Skills</h1><p class="mut">Only validated skills are used for matching.</p><div class="grid mt">${skillCards()}</div><button class="btn ghost mt" onclick="addSkill()">+ Add a skill</button>`;
